@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Neerja Sistec - Call</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📞</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* iPhone Screen Wrapper */
+    .ios-screen {
+      position: relative;
+      width: 100%;
+      max-width: 412px;
+      height: 100vh;
+      max-height: 890px;
+      background: linear-gradient(180deg, #1b5b93 0%, #174875 40%, #0e2d4c 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2rem 1.75rem 3.5rem;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+    }
+
+    @media (min-width: 450px) {
+      .ios-screen {
+        border-radius: 52px;
+        border: 4px solid rgba(255, 255, 255, 0.12);
+        height: 860px;
+      }
+    }
+
+    /* Minimal Real-Time Clock Header */
+    .ios-top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.8);
+      letter-spacing: 0.02em;
+    }
+
+    /* Caller Section */
+    .caller-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 1.5rem;
+      z-index: 10;
+    }
+
+    .call-duration {
+      font-size: 1.15rem;
+      color: #a3c4e4;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    .caller-title {
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+
+    .caller-subtitle {
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 400;
+    }
+
+    /* Turn-Taking State Pill */
+    .turn-pill {
+      margin-top: 0.9rem;
+      padding: 5px 16px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+    }
+    .turn-pill.listening-state {
+      background: rgba(52, 199, 89, 0.22);
+      border-color: #34c759;
+      color: #86efac;
+    }
+    .turn-pill.speaking-state {
+      background: rgba(235, 59, 48, 0.22);
+      border-color: #eb3b30;
+      color: #fca5a5;
+    }
+
+    /* Dynamic Voice Waveform Indicator */
+    .waveform-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 38px;
+      margin: 1.25rem 0;
+      cursor: pointer;
+    }
+
+    .wave-line {
+      width: 3.5px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 4px;
+      transition: height 0.15s ease, background 0.2s ease;
+    }
+
+    .speaking .wave-line {
+      background: #fff;
+      animation: iosWave 0.75s ease-in-out infinite alternate;
+    }
+    .listening .wave-line {
+      background: #34c759;
+      animation: iosWave 0.45s ease-in-out infinite alternate;
+    }
+
+    .wave-line:nth-child(1) { animation-delay: 0.05s; }
+    .wave-line:nth-child(2) { animation-delay: 0.25s; }
+    .wave-line:nth-child(3) { animation-delay: 0.1s; }
+    .wave-line:nth-child(4) { animation-delay: 0.35s; }
+    .wave-line:nth-child(5) { animation-delay: 0.2s; }
+    .wave-line:nth-child(6) { animation-delay: 0.4s; }
+    .wave-line:nth-child(7) { animation-delay: 0.15s; }
+
+    /* Live Subtitles Card */
+    .live-subtitles {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(20px);
+      border-radius: 22px;
+      padding: 1rem 1.25rem;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #f8fafc;
+      text-align: center;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      margin-bottom: auto;
+    }
+
+    .sub-speaker {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #93c5fd;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    /* Direct Dialer / Human Counselor Call Pill */
+    .dialer-connect-bar {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-top: 0.85rem;
+      margin-bottom: 0.25rem;
+      z-index: 10;
+    }
+
+    .btn-dialer-connect {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px 22px;
+      border-radius: 28px;
+      background: rgba(52, 199, 89, 0.2);
+      border: 1px solid rgba(52, 199, 89, 0.45);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow: 0 4px 20px rgba(52, 199, 89, 0.25);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-dialer-connect:hover {
+      background: rgba(52, 199, 89, 0.3);
+      border-color: #34c759;
+      transform: translateY(-1px);
+    }
+
+    .btn-dialer-connect:active {
+      transform: scale(0.95);
+      background: rgba(52, 199, 89, 0.45);
+    }
+
+    .btn-dialer-connect svg {
+      width: 18px;
+      height: 18px;
+      color: #34c759;
+      flex-shrink: 0;
+    }
+
+    /* 3 Essential Buttons Row: Mute | Call/Cut | Speaker */
+    .three-buttons-dock {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 1rem 0.5rem 0.5rem;
+      z-index: 10;
+    }
+
+    .btn-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .btn-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(25px);
+      border: none;
+      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-circle svg { width: 34px; height: 34px; stroke-width: 1.8; }
+
+    .btn-circle:active {
+      transform: scale(0.92);
+      opacity: 0.8;
+    }
+
+    .btn-circle.active-white {
+      background: #ffffff;
+      color: #000000;
+    }
+    .btn-circle.active-white svg { color: #000000; }
+
+    /* Big Center Call / Cut Button */
+    .btn-call-cut {
+      width: 82px;
+      height: 82px;
+      background: #eb3b30; /* Cut (Red) */
+      color: #ffffff;
+      box-shadow: 0 10px 30px rgba(235, 59, 48, 0.45);
+    }
+    .btn-call-cut.disconnected {
+      background: #34c759; /* Call (Green) */
+      box-shadow: 0 10px 30px rgba(52, 199, 89, 0.45);
+    }
+
+    .btn-call-cut svg {
+      transform: rotate(135deg);
+      transition: transform 0.3s;
+    }
+    .btn-call-cut.disconnected svg {
+      transform: rotate(0deg);
+    }
+
+    .btn-label {
+      font-size: 0.85rem;
+      color: #ffffff;
+      font-weight: 500;
+      margin-top: 0.65rem;
+      letter-spacing: -0.01em;
+    }
+
+    @keyframes iosWave {
+      0% { height: 6px; }
+      100% { height: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ios-screen" id="iosScreen">
+    <!-- Real-Time Clock Header -->
+    <div class="ios-top-bar" id="realTimeClock">
+      12:00 PM
+    </div>
+
+    <!-- Caller Section -->
+    <div class="caller-section">
+      <div class="call-duration" id="callDuration">00:00</div>
+      <div class="caller-title">Neerja Sistec</div>
+      <div class="caller-subtitle">SISTec AI Campus Receptionist</div>
+      <div class="turn-pill" id="turnIndicator">
+        <span id="turnDot">●</span>
+        <span id="turnText">Tap Call to connect</span>
+      </div>
+    </div>
+
+    <!-- Dynamic Audio Waveform -->
+    <div class="waveform-indicator" id="waveformBox" onclick="handleWaveformTap()" title="Tap to finish speaking or interrupt">
+      <div class="wave-line"></div>
+      <div class="wave-line"></div>
+      <div class="wave-line"></div>
+      <div class="wave-line"></div>
+      <div class="wave-line"></div>
+      <div class="wave-line"></div>
+      <div class="wave-line"></div>
+    </div>
+
+    <!-- Live Subtitles Card -->
+    <div class="live-subtitles" id="subtitlesBox">
+      <div class="sub-speaker" id="subSpeaker">NEERJA SISTEC</div>
+      <div id="subContent">Tap the green Call button below to begin.</div>
+    </div>
+
+    <!-- Direct Dialer Redirect Button (Connect to Official Counselor) -->
+    <div class="dialer-connect-bar">
+      <a href="tel:7898832506" class="btn-dialer-connect" onclick="redirectToDialer('7898832506')" title="Call Admissions Counselor">
+        <svg fill="currentColor" viewBox="0 0 24 24">
+          <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+        </svg>
+        <span>Call Desk: 7898832506</span>
+      </a>
+    </div>
+
+    <!-- Exactly 3 Essential Buttons: Speaker | Call/Cut | Mute -->
+    <div class="three-buttons-dock">
+      <!-- 1. Speaker -->
+      <div class="btn-item" onclick="toggleSpeaker()">
+        <button class="btn-circle active-white" id="speakerBtn" title="Speaker">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+          </svg>
+        </button>
+        <span class="btn-label" id="speakerLabel">Speaker</span>
+      </div>
+
+      <!-- 2. Call / Cut (Center Main) -->
+      <div class="btn-item" onclick="handleCallToggle()">
+        <button class="btn-circle btn-call-cut disconnected" id="callCutBtn" title="Call / Cut">
+          <svg fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+        </button>
+        <span class="btn-label" id="callCutLabel">Call</span>
+      </div>
+
+      <!-- 3. Mute -->
+      <div class="btn-item" onclick="toggleMute()">
+        <button class="btn-circle" id="muteBtn" title="Mute">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+          </svg>
+        </button>
+        <span class="btn-label" id="muteLabel">Mute</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State Variables
+    let isCallLive = false;
+    let isMuted = false;
+    let isSpeakerOn = true;
+    let isBotSpeaking = false;
+    let isMicActive = false;
+    let callTimerSeconds = 0;
+    let timerRef = null;
+    let recognitionInstance = null;
+    let silenceTimer = null;
+    let accumulatedUserSentence = "";
+
+    // Real-Time Clock
+    function updateRealTimeClock() {
+      const now = new Date();
+      let hrs = now.getHours();
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      const ampm = hrs >= 12 ? 'PM' : 'AM';
+      hrs = hrs % 12 || 12;
+      document.getElementById('realTimeClock').innerText = `${hrs}:${mins} ${ampm}`;
+    }
+    setInterval(updateRealTimeClock, 1000);
+    updateRealTimeClock();
+
+    // Voice Selection
+    let voices = [];
+    function loadVoices() {
+      voices = window.speechSynthesis.getVoices();
+    }
+    if (window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+      loadVoices();
+    }
+
+    function getBestVoice() {
+      if (!voices.length) loadVoices();
+      const preferences = ['Google हिन्दी', 'Microsoft Heera', 'Microsoft Neerja', 'Google UK English Female', 'Microsoft Zira', 'Google US English'];
+      for (let p of preferences) {
+        const found = voices.find(v => v.name.includes(p) || v.lang === 'hi-IN' || v.lang === 'en-IN');
+        if (found) return found;
+      }
+      return voices[0] || null;
+    }
+
+    // ==========================================
+    // HARDWARE ECHO KILLER: RECOGNITION LIFECYCLE
+    // ==========================================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function createAndStartMic() {
+      if (!isCallLive || isMuted || isBotSpeaking) return;
+
+      killMic();
+
+      try {
+        recognitionInstance = new SpeechRecognition();
+        recognitionInstance.continuous = true;
+        recognitionInstance.interimResults = true;
+        recognitionInstance.lang = 'en-IN';
+
+        recognitionInstance.onstart = () => {
+          isMicActive = true;
+          setWaveState('listening');
+          updateTurnUI("listening", "🎙️ Listening... Speak naturally");
+        };
+
+        recognitionInstance.onresult = (event) => {
+          if (isBotSpeaking) {
+            accumulatedUserSentence = "";
+            return;
+          }
+
+          let interim = "";
+          let final = "";
+
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            if (event.results[i].isFinal) {
+              final += event.results[i][0].transcript + " ";
+            } else {
+              interim += event.results[i][0].transcript;
+            }
+          }
+
+          const combined = (final + interim).trim();
+          if (combined) {
+            accumulatedUserSentence = combined;
+            document.getElementById('subSpeaker').innerText = "YOU (CALLER)";
+            document.getElementById('subContent').innerText = `"${combined}"`;
+
+            // ULTRA-FAST HUMAN SPEECH DETECTION (Sub-second response)
+            clearTimeout(silenceTimer);
+            const silenceDelay = final.trim().length > 0 ? 450 : 750;
+            silenceTimer = setTimeout(() => {
+              if (accumulatedUserSentence && accumulatedUserSentence.length > 2 && !isBotSpeaking) {
+                const query = accumulatedUserSentence;
+                accumulatedUserSentence = "";
+                killMic();
+                dispatchQuery(query);
+              }
+            }, silenceDelay);
+          }
+        };
+
+        recognitionInstance.onerror = (event) => {
+          if (event.error === 'not-allowed') {
+            alert("Microphone permission required. Please allow microphone in your browser settings.");
+          }
+        };
+
+        recognitionInstance.onend = () => {
+          isMicActive = false;
+          if (isCallLive && !isBotSpeaking && !isMuted) {
+            setTimeout(() => {
+              createAndStartMic();
+            }, 250);
+          }
+        };
+
+        recognitionInstance.start();
+      } catch (err) {
+        console.warn("Mic start notice:", err);
+      }
+    }
+
+    function killMic() {
+      clearTimeout(silenceTimer);
+      if (recognitionInstance) {
+        try {
+          recognitionInstance.onend = null;
+          recognitionInstance.onerror = null;
+          recognitionInstance.onresult = null;
+          recognitionInstance.abort();
+        } catch (e) {}
+        recognitionInstance = null;
+      }
+      isMicActive = false;
+    }
+
+    // ==========================================
+    // CALL MANAGEMENT & FLOW
+    // ==========================================
+    function handleCallToggle() {
+      if (!isCallLive) connectCall();
+      else disconnectCall();
+    }
+
+    async function connectCall() {
+      // 1. Mobile Browser Permission Prime: Request mic immediately on user gesture!
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(t => t.stop());
+        } catch (permErr) {
+          console.warn("Mobile microphone prompt check:", permErr);
+          if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+            alert("Mobile browsers require HTTPS for microphone access. Please open via the secure HTTPS link.");
+          }
+        }
+      }
+
+      isCallLive = true;
+      const callCutBtn = document.getElementById('callCutBtn');
+      callCutBtn.classList.remove('disconnected');
+      document.getElementById('callCutLabel').innerText = "Cut";
+
+      // Call Timer
+      callTimerSeconds = 0;
+      clearInterval(timerRef);
+      timerRef = setInterval(() => {
+        callTimerSeconds++;
+        const m = String(Math.floor(callTimerSeconds / 60)).padStart(2, '0');
+        const s = String(callTimerSeconds % 60).padStart(2, '0');
+        document.getElementById('callDuration').innerText = `${m}:${s}`;
+      }, 1000);
+
+      // Initial welcoming greeting
+      setWaveState('speaking');
+      updateTurnUI("speaking", "🔊 Connecting to Neerja...");
+      document.getElementById('subSpeaker').innerText = "NEERJA SISTEC";
+      document.getElementById('subContent').innerText = "Connecting to SISTec campus desk...";
+
+      try {
+        const res = await fetch('/api/voice/greeting?use_edge_tts=false');
+        const data = await res.json();
+        document.getElementById('subContent').innerText = data.text;
+
+        speakThroughPhoneSpeaker(data.text, () => {
+          createAndStartMic();
+        });
+      } catch (err) {
+        createAndStartMic();
+      }
+    }
+
+    function disconnectCall() {
+      isCallLive = false;
+      clearInterval(timerRef);
+      killMic();
+      window.speechSynthesis.cancel();
+      isBotSpeaking = false;
+
+      const callCutBtn = document.getElementById('callCutBtn');
+      callCutBtn.classList.add('disconnected');
+      document.getElementById('callCutLabel').innerText = "Call";
+      document.getElementById('callDuration').innerText = "00:00";
+      document.getElementById('subSpeaker').innerText = "SYSTEM";
+      document.getElementById('subContent').innerText = "Call ended. Tap the green Call button to connect again.";
+      setWaveState('idle');
+      updateTurnUI("idle", "Call ended");
+    }
+
+    async function dispatchQuery(queryText) {
+      if (!queryText || !queryText.trim()) return;
+
+      killMic();
+      setWaveState('loading');
+      updateTurnUI("loading", "⏳ Processing Answer...");
+      document.getElementById('subSpeaker').innerText = "NEERJA SISTEC";
+      document.getElementById('subContent').innerText = `Looking up college records...`;
+
+      try {
+        const res = await fetch('/api/voice/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: queryText, use_edge_tts: false })
+        });
+        const data = await res.json();
+
+        document.getElementById('subSpeaker').innerText = "NEERJA SISTEC";
+        document.getElementById('subContent').innerText = data.text;
+
+        setWaveState('speaking');
+        updateTurnUI("speaking", "🔊 Answering...");
+
+        speakThroughPhoneSpeaker(data.text, () => {
+          createAndStartMic();
+        });
+      } catch (err) {
+        document.getElementById('subContent').innerText = "Connection issue. Please ask again.";
+        createAndStartMic();
+      }
+    }
+
+    // ==========================================
+    // BOT SPEECH WITH HARD REVERBERATION COOLDOWN
+    // ==========================================
+    function speakThroughPhoneSpeaker(text, onFinished) {
+      isBotSpeaking = true;
+      killMic();
+
+      if (!isSpeakerOn) {
+        setTimeout(() => {
+          isBotSpeaking = false;
+          if (onFinished) onFinished();
+        }, 1500);
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const voice = getBestVoice();
+      if (voice) utterance.voice = voice;
+      utterance.rate = 1.1;
+
+      const handleSpeechComplete = () => {
+        // 350ms ROOM DECAY COOLDOWN for snappy turn-taking
+        setTimeout(() => {
+          isBotSpeaking = false;
+          if (onFinished) onFinished();
+        }, 350);
+      };
+
+      utterance.onend = handleSpeechComplete;
+      utterance.onerror = handleSpeechComplete;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // ==========================================
+    // 3 ESSENTIAL BUTTONS ACTIONS
+    // ==========================================
+    function toggleSpeaker() {
+      isSpeakerOn = !isSpeakerOn;
+      document.getElementById('speakerBtn').classList.toggle('active-white', isSpeakerOn);
+      if (!isSpeakerOn) window.speechSynthesis.cancel();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('muteBtn').classList.toggle('active-white', isMuted);
+
+      if (isMuted) {
+        killMic();
+        updateTurnUI("idle", "Microphone Muted");
+      } else {
+        createAndStartMic();
+      }
+    }
+
+    function handleWaveformTap() {
+      if (isBotSpeaking) {
+        window.speechSynthesis.cancel();
+        isBotSpeaking = false;
+        createAndStartMic();
+        return;
+      }
+      if (accumulatedUserSentence && accumulatedUserSentence.length > 2) {
+        const q = accumulatedUserSentence;
+        accumulatedUserSentence = "";
+        killMic();
+        dispatchQuery(q);
+      }
+    }
+
+    function updateTurnUI(state, text) {
+      const pill = document.getElementById('turnIndicator');
+      pill.className = `turn-pill ${state}-state`;
+      document.getElementById('turnText').innerText = text;
+    }
+
+    function setWaveState(state) {
+      const box = document.getElementById('waveformBox');
+      box.classList.remove('speaking', 'listening');
+      if (state === 'speaking') {
+        box.classList.add('speaking');
+      } else if (state === 'listening') {
+        box.classList.add('listening');
+      }
+    }
+
+    // ==========================================
+    // DIRECT DIALER REDIRECT (7898832506)
+    // ==========================================
+    function redirectToDialer(phoneNumber = '7898832506') {
+      if (isCallLive) {
+        disconnectCall();
+      }
+      window.location.href = `tel:${phoneNumber}`;
+    }
+  </script>
+</body>
+</html>
